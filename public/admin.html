@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Founder Admin Console — The 6th Draft / Epochgate</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <!-- Subtle Neon Company Logo Background -->
+  <div class="neon-stage" aria-hidden="true">
+    <img src="/assets/logo-neon-outline.png" alt="" class="neon-bg-logo" style="opacity: 0.14;" />
+    <div class="neon-vignette"></div>
+  </div>
+
+  <div class="page-shell">
+    <!-- Top Header -->
+    <header class="site-nav">
+      <div class="container nav-inner" style="max-width: none; padding: 0 24px;">
+        <a href="/" class="brand-link" id="admin-home-link">
+          <img src="/assets/logo-white.png" alt="The 6th Draft logo" class="brand-logo" />
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-product">
+            <strong>Epochgate Admin</strong>
+            <span>Python 3.14 · SQLite 3</span>
+          </span>
+        </a>
+
+        <div class="nav-actions">
+          <a href="/" class="btn btn-ghost btn-sm" id="back-to-site-btn">← Public Site</a>
+          <button type="button" class="btn btn-crimson btn-sm hidden" id="topLogoutBtn">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Loading Screen -->
+    <section class="admin-auth-wrap" id="authLoading">
+      <div class="glass auth-card" style="text-align: center;">
+        <p class="mono" style="color: var(--cyan);">Checking SQLite session state…</p>
+      </div>
+    </section>
+
+    <!-- First-Time Founder Admin Setup (Choose Email & Password) -->
+    <section class="admin-auth-wrap hidden" id="authSetupView">
+      <div class="glass auth-card">
+        <img src="/assets/logo-neon-sm.png" alt="The 6th Draft" class="auth-logo" />
+        <span class="eyebrow">First-Time Setup</span>
+        <h1 style="margin-top: 10px;">Set Founder Credentials</h1>
+        <p class="auth-sub">
+          No admin account exists in SQLite yet. Choose the email and password you want to use
+          to access The 6th Draft &amp; Epochgate console.
+        </p>
+
+        <form class="auth-form" id="setupForm">
+          <div class="field">
+            <label for="setup-name">Founder Name</label>
+            <input type="text" id="setup-name" value="Aditya Kiran .v" required />
+          </div>
+          <div class="field">
+            <label for="setup-email">Choose Admin Email</label>
+            <input type="email" id="setup-email" placeholder="aditya@the6thdraft.ai" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="setup-password">Choose Password (min 8 characters)</label>
+            <input type="password" id="setup-password" minlength="8" placeholder="Create a strong password" required autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="setupSubmitBtn">
+            Create Admin Account &amp; Enter
+          </button>
+          <div class="form-feedback" id="setupFeedback" role="alert"></div>
+        </form>
+
+        <div class="auth-note">
+          Passwords are salted and hashed with stdlib <code class="mono">scrypt</code> and stored in
+          SQLite. You can also pin <code class="mono">ADMIN_EMAIL</code> and
+          <code class="mono">ADMIN_PASSWORD</code> in Vercel Environment Variables.
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Sign-In View -->
+    <section class="admin-auth-wrap hidden" id="authLoginView">
+      <div class="glass auth-card">
+        <img src="/assets/logo-neon-sm.png" alt="The 6th Draft" class="auth-logo" />
+        <span class="eyebrow">Restricted Console</span>
+        <h1 style="margin-top: 10px;">Founder Sign In</h1>
+        <p class="auth-sub">
+          Sign in with your chosen email and password to manage Epochgate governance checkpoints,
+          early access leads, SQLite queries, and Python 3.14 deployment code.
+        </p>
+
+        <form class="auth-form" id="loginForm">
+          <div class="field">
+            <label for="login-email">Admin Email</label>
+            <input type="email" id="login-email" placeholder="Enter your admin email" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="Enter your password" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="loginSubmitBtn">
+            Sign In to Admin Console
+          </button>
+          <div class="form-feedback" id="loginFeedback" role="alert"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Authenticated Console -->
+    <div class="admin-layout hidden" id="adminConsole">
+      <aside class="admin-sidebar">
+        <div>
+          <div class="side-group-label">Console</div>
+          <nav class="side-nav" aria-label="Admin sections">
+            <button type="button" class="side-btn active" data-panel="overview" id="tab-overview">
+              <span>Overview</span>
+            </button>
+            <button type="button" class="side-btn" data-panel="leads" id="tab-leads">
+              <span>Early Access</span>
+              <span class="side-count" id="sideLeadsCount">0</span>
+            </button>
+            <button type="button" class="side-btn" data-panel="events" id="tab-events">
+              <span>Checkpoints</span>
+              <span class="side-count" id="sidePendingCount">0</span>
+            </button>
+            <button type="button" class="side-btn" data-panel="code" id="tab-code">
+              <span>Code &amp; Deploy</span>
+              <span class="side-count" style="color: var(--cyan);">3.14</span>
+            </button>
+            <button type="button" class="side-btn" data-panel="settings" id="tab-settings">
+              <span>Credentials</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="side-footer-box">
+          <div style="font-size: 0.85rem; font-weight: 600;" id="sideFounderName">Aditya Kiran .v</div>
+          <div class="side-user-email" id="sideFounderEmail">—</div>
+          <div class="mono" style="font-size: 0.68rem; color: var(--mint);">
+            <span class="status-dot"></span>SQLite Connected
+          </div>
+        </div>
+      </aside>
+
+      <main class="admin-main">
+        <div class="admin-topbar">
+          <div>
+            <h1 id="panelTitle">Command Overview</h1>
+            <p id="panelSubtitle">Live visibility across Epochgate GPU events, early access leads, and Python 3.14 deployments.</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="refreshDashboardBtn">Refresh Data</button>
+            <button type="button" class="btn btn-primary btn-sm" id="healthPingBtn">Run Health Check</button>
+          </div>
+        </div>
+
+        <!-- PANEL 1: OVERVIEW -->
+        <section class="admin-panel active" id="panel-overview">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="k-lbl">Early Access Leads</div>
+              <div class="k-val" id="admKpiLeads">0</div>
+              <div class="k-sub" id="admKpiLeadsPending">0 awaiting review</div>
+            </div>
+            <div class="kpi-card">
+              <div class="k-lbl">Pipeline GPU Spend</div>
+              <div class="k-val" style="color: var(--cyan);" id="admKpiPipeline">$0</div>
+              <div class="k-sub">Monthly spend across requests</div>
+            </div>
+            <div class="kpi-card">
+              <div class="k-lbl">Pending Checkpoints</div>
+              <div class="k-val" style="color: var(--amber);" id="admKpiPending">0</div>
+              <div class="k-sub">Need Terminate / Keep call</div>
+            </div>
+            <div class="kpi-card">
+              <div class="k-lbl">Avoidable Cost Saved</div>
+              <div class="k-val" style="color: var(--mint);" id="admKpiSaved">$0</div>
+              <div class="k-sub" id="admKpiDisruptable">Out of $0 disruptable</div>
+            </div>
+          </div>
+
+          <div class="card-block">
+            <div class="card-block-head">
+              <h3>Pending Human Checkpoints</h3>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto="events">Open All Events →</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Classification &amp; Warning</th>
+                    <th>Disruptable</th>
+                    <th>Avoidable</th>
+                    <th>Checkpoint Action</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewPendingBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-block">
+            <div class="card-block-head">
+              <h3>Latest Early Access Requests</h3>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto="leads">Manage All →</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Founder / Lead</th>
+                    <th>Company &amp; Fleet</th>
+                    <th>Spend / mo</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewLeadsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 2: EARLY ACCESS LEADS -->
+        <section class="admin-panel" id="panel-leads">
+          <div class="card-block">
+            <div class="card-block-head">
+              <h3>SQLite Early Access Queue</h3>
+              <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">Table: early_access_requests</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name / Email</th>
+                    <th>Company &amp; Fleet</th>
+                    <th>Monthly Spend</th>
+                    <th>Use Case</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="leadsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 3: GOVERNANCE EVENTS & HUMAN CHECKPOINTS -->
+        <section class="admin-panel" id="panel-events">
+          <div class="card-block">
+            <div class="card-block-head">
+              <h3>Log New GPU Warning Event</h3>
+              <span class="mono" style="font-size: 0.76rem; color: var(--text-muted);">Stage 1 → Stage 2 Gate</span>
+            </div>
+            <form id="newEventForm" style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="ev-cluster">Cluster Name</label>
+                  <input type="text" id="ev-cluster" placeholder="prod-us-east-h100-04" required />
+                </div>
+                <div class="field">
+                  <label for="ev-job">Job Name</label>
+                  <input type="text" id="ev-job" placeholder="mixtral-lora-sweep-9" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="ev-gpu">GPU Spec</label>
+                  <input type="text" id="ev-gpu" value="8x NVIDIA H100 80GB SXM" required />
+                </div>
+                <div class="field">
+                  <label for="ev-severity">Severity</label>
+                  <select id="ev-severity">
+                    <option value="critical">critical</option>
+                    <option value="high" selected>high</option>
+                    <option value="medium">medium</option>
+                    <option value="low">low</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="ev-class">Classification</label>
+                  <input type="text" id="ev-class" placeholder="Zombie Training Run" required />
+                </div>
+                <div class="field">
+                  <label for="ev-disruptable">Disruptable Cost (USD)</label>
+                  <input type="number" id="ev-disruptable" value="960" min="0" step="10" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="ev-avoidable">Avoidable Cost (USD)</label>
+                  <input type="number" id="ev-avoidable" value="820" min="0" step="10" required />
+                </div>
+                <div class="field">
+                  <label for="ev-warning">Warning Summary</label>
+                  <input type="text" id="ev-warning" placeholder="Rank-3 NCCL stall detected for 65 minutes." required />
+                </div>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary btn-sm">Insert Event into SQLite</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-block">
+            <div class="card-block-head">
+              <h3>All Governance Events &amp; Human Checkpoints</h3>
+              <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">Table: governance_events</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event &amp; Cluster</th>
+                    <th>Stage 1 · Warning &amp; Class</th>
+                    <th>Stage 2 · Decision</th>
+                    <th>Stage 3 · Disruptable / Avoidable</th>
+                    <th>Founder Action</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 4: CODE, TECH STACK (PYTHON 3.14) & DEPLOYMENT -->
+        <section class="admin-panel" id="panel-code">
+          <!-- Tech Stack Highlight -->
+          <div class="card-block">
+            <div class="card-block-head">
+              <h3>Tech Stack &amp; Architecture</h3>
+              <span class="pill pill-medium">Target Runtime: Python 3.14</span>
+            </div>
+            <div class="stack-grid" id="techStackGrid"></div>
+          </div>
+
+          <!-- Deployment Runtime Info & Health -->
+          <div class="card-block">
+            <div class="card-block-head">
+              <h3>Vercel Deployment Status</h3>
+              <span class="mono" style="font-size: 0.76rem; color: var(--mint);" id="runtimeStatusBadge">● healthy</span>
+            </div>
+            <div class="runtime-grid" id="runtimeGrid"></div>
+          </div>
+
+          <!-- Source Code Viewer -->
+          <div class="card-block">
+            <div class="card-block-head">
+              <h3>Code Section — Live Repository Inspector</h3>
+              <span class="mono" style="font-size: 0.75rem; color: var(--text-muted);">Read-only allowlisted source files</span>
+            </div>
+            <div class="code-explorer">
+              <div class="code-file-list" id="codeFileList"></div>
+              <div class="code-viewer-box">
+                <div class="code-viewer-head">
+                  <div>
+                    <strong class="mono" id="codeViewerTitle" style="font-size: 0.85rem;">main.py</strong>
+                    <span class="mono" id="codeViewerMeta" style="font-size: 0.74rem; color: var(--text-muted); margin-left: 10px;"></span>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" id="copyCodeBtn">Copy Code</button>
+                </div>
+                <pre class="code-viewer-pre" id="codeViewerPre">Select a file to inspect its live source code…</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- SQLite Read-Only Query Console -->
+          <div class="card-block">
+            <div class="card-block-head">
+              <h3>SQLite Database Console</h3>
+              <span class="mono" style="font-size: 0.75rem; color: var(--text-muted);">SELECT &amp; PRAGMA only</span>
+            </div>
+            <div class="sql-presets">
+              <button type="button" class="tab-btn" data-sql="SELECT event_code, classification, checkpoint_decision, disruptable_cost_usd, avoidable_cost_usd FROM governance_events ORDER BY id DESC;">Events</button>
+              <button type="button" class="tab-btn" data-sql="SELECT id, name, company, gpu_fleet, monthly_spend, status FROM early_access_requests ORDER BY id DESC;">Early Access</button>
+              <button type="button" class="tab-btn" data-sql="SELECT name, sql FROM sqlite_master WHERE type='table' ORDER BY name;">Schema DDL</button>
+              <button type="button" class="tab-btn" data-sql="SELECT commit_ref, environment, runtime, status, message, created_at FROM deploy_logs ORDER BY id DESC;">Deploy Logs</button>
+            </div>
+            <textarea class="sql-textarea" id="sqlInput">SELECT event_code, classification, checkpoint_decision, disruptable_cost_usd, avoidable_cost_usd FROM governance_events ORDER BY id DESC;</textarea>
+            <div class="action-row" style="margin-top: 12px;">
+              <button type="button" class="btn btn-primary btn-sm" id="runSqlBtn">Run SQLite Query</button>
+              <span class="mono" id="sqlMeta" style="font-size: 0.76rem; color: var(--text-muted);"></span>
+            </div>
+            <div class="table-scroll" style="margin-top: 16px;" id="sqlResultsWrap"></div>
+          </div>
+
+          <!-- Deployment Logs -->
+          <div class="card-block">
+            <div class="card-block-head">
+              <h3>Deployment Log Ledger</h3>
+              <span class="mono" style="font-size: 0.76rem; color: var(--text-muted);">Table: deploy_logs</span>
+            </div>
+            <form id="deployLogForm" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
+              <input type="text" id="dl-ref" value="main@v1.0.1" placeholder="Commit ref" style="width: 150px; background: rgba(4,9,18,0.85); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 9px 12px; color: var(--text-primary); font-family: var(--font-mono); font-size: 0.82rem;" />
+              <select id="dl-env" style="background: rgba(4,9,18,0.85); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 9px 12px; color: var(--text-primary); font-size: 0.85rem;">
+                <option value="production">production</option>
+                <option value="preview">preview</option>
+                <option value="staging">staging</option>
+                <option value="local">local</option>
+              </select>
+              <input type="text" id="dl-msg" placeholder="Log deployment note or verification result…" required style="flex: 1; min-width: 220px; background: rgba(4,9,18,0.85); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 9px 12px; color: var(--text-primary); font-size: 0.88rem;" />
+              <button type="submit" class="btn btn-ghost btn-sm">Add Log</button>
+            </form>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ref</th>
+                    <th>Env</th>
+                    <th>Runtime</th>
+                    <th>Message</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="deployLogsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 5: ADMIN CREDENTIALS -->
+        <section class="admin-panel" id="panel-settings">
+          <div class="card-block" style="max-width: 600px;">
+            <div class="card-block-head">
+              <h3>Update Founder Admin Email &amp; Password</h3>
+            </div>
+            <p style="font-size: 0.9rem; margin-bottom: 18px;">
+              Changes are immediately hashed with <code class="mono">scrypt</code> and persisted to SQLite.
+            </p>
+            <form id="updateAccountForm" class="auth-form">
+              <div class="field">
+                <label for="acc-current">Current Password</label>
+                <input type="password" id="acc-current" required autocomplete="current-password" />
+              </div>
+              <div class="field">
+                <label for="acc-email">New Email (optional)</label>
+                <input type="email" id="acc-email" placeholder="Leave blank to keep current email" />
+              </div>
+              <div class="field">
+                <label for="acc-password">New Password (optional, min 8 chars)</label>
+                <input type="password" id="acc-password" minlength="8" placeholder="Leave blank to keep current password" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" style="align-self: flex-start;">Save Credentials</button>
+              <div class="form-feedback" id="accountFeedback" role="status"></div>
+            </form>
+          </div>
+
+          <div class="card-block" style="max-width: 780px;">
+            <div class="card-block-head">
+              <h3>Vercel Environment Variables Reference</h3>
+            </div>
+            <p style="font-size: 0.9rem; margin-bottom: 14px;">
+              Because Vercel serverless functions use an ephemeral <code class="mono">/tmp</code>
+              filesystem for SQLite, set these optional variables in your Vercel project settings
+              for deterministic founder logins across cold starts:
+            </p>
+            <pre class="code-viewer-pre" style="border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">ADMIN_EMAIL=your-email@domain.com
+ADMIN_PASSWORD=your-strong-password
+SESSION_SECRET=a-long-random-32-char-secret
+SQLITE_DB_PATH=/tmp/epochgate.db</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/admin.js"></script>
+</body>
+</html>

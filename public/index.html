@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The 6th Draft — Epochgate GPU FinOps Engine</title>
+  <meta
+    name="description"
+    content="The 6th Draft builds Epochgate, a GPU FinOps Engine with human-checkpoint governance: warning & event classification, termination checkpoints, and disruptable vs. avoidable cost accounting."
+  />
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Fixed Neon Company Logo Background Stage -->
+  <div class="neon-stage" aria-hidden="true">
+    <img
+      src="/assets/logo-neon-outline.png"
+      alt=""
+      class="neon-bg-logo"
+      id="neonBgLogo"
+    />
+    <div class="neon-vignette"></div>
+  </div>
+
+  <div class="page-shell">
+    <!-- Top Navigation -->
+    <header class="site-nav">
+      <div class="container nav-inner">
+        <a href="#top" class="brand-link" id="nav-brand">
+          <img src="/assets/logo-white.png" alt="The 6th Draft logo" class="brand-logo" />
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-product">
+            <strong>Epochgate</strong>
+            <span>GPU FinOps Engine</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" id="navLinks" aria-label="Primary">
+          <a href="#about">About</a>
+          <a href="#governance">Governance</a>
+          <a href="#pricing">Model</a>
+          <a href="#founder">Founder</a>
+          <a href="#early-access">Early Access</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="/admin" class="btn btn-ghost btn-sm" id="nav-admin-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Admin
+          </a>
+          <button
+            class="mobile-toggle"
+            id="mobileToggle"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <span class="eyebrow">The 6th Draft · Epochgate GPU FinOps Engine</span>
+              <h1>Stop silent GPU waste with human-checkpoint governance.</h1>
+              <p class="hero-lead">
+                Epochgate catches zombie training runs, OOM thrash loops, and idle reservations
+                in real time — classifying every event, pausing at a human checkpoint before any
+                job terminates, and quantifying exact disruptable and avoidable cost.
+              </p>
+              <div class="hero-ctas">
+                <a href="#early-access" class="btn btn-primary" id="hero-cta-ea">
+                  Request Early Access
+                </a>
+                <a href="#governance" class="btn btn-ghost" id="hero-cta-sim">
+                  Explore Governance Flow
+                </a>
+              </div>
+            </div>
+
+            <div class="hero-logo-card">
+              <img
+                src="/assets/logo-neon.png"
+                alt="The 6th Draft glowing neon brand mark"
+                class="hero-logo-img"
+              />
+              <div class="hero-logo-meta">
+                <span><span class="status-dot"></span>Epochgate Core v1.0</span>
+                <span>SQLite · Python 3.14</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="telemetry-strip" aria-label="Live SQLite metrics">
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Disruptable Cost Tracked</div>
+              <div class="telemetry-value accent-amber" id="kpi-disruptable">$—</div>
+              <div class="telemetry-sub">Flagged across active clusters</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Avoidable Savings Logged</div>
+              <div class="telemetry-value accent-mint" id="kpi-avoided">$—</div>
+              <div class="telemetry-sub">Via approved human checkpoints</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Pending Checkpoints</div>
+              <div class="telemetry-value accent-cyan" id="kpi-pending">—</div>
+              <div class="telemetry-sub">Awaiting terminate / keep ruling</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Early Access Queue</div>
+              <div class="telemetry-value" id="kpi-ea-count">—</div>
+              <div class="telemetry-sub">Persisted live in SQLite 3</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About & Presentation Stages -->
+      <section class="section" id="about">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">About The 6th Draft</span>
+            <h2>Built to govern GPU spend without blind auto-kills.</h2>
+            <p>
+              Most cloud cost tools either dump noisy spreadsheets after the invoice arrives or
+              recklessly kill expensive ML workloads. The 6th Draft built Epochgate to close that
+              gap with transparent, human-in-the-loop GPU FinOps.
+            </p>
+          </div>
+
+          <div class="about-grid">
+            <article class="glass about-prose">
+              <h3>What The 6th Draft does</h3>
+              <p>
+                <strong>The 6th Draft</strong> is an AI infrastructure venture focused on GPU
+                efficiency and financial accountability. Our flagship product,
+                <strong>Epochgate — the GPU FinOps Engine</strong>, sits beside training and
+                inference clusters to turn raw telemetry into safe, auditable cost decisions.
+              </p>
+              <p>
+                Rather than guessing when to kill a run, Epochgate follows a strict three-step
+                governance architecture: raise a structured warning and classify the event, route
+                the decision to a human checkpoint, and report the exact <em>disruptable</em> and
+                <em>avoidable</em> cost impact straight into SQLite.
+              </p>
+
+              <div class="about-facts">
+                <div>
+                  <div class="fact-label">Company</div>
+                  <div class="fact-val">The 6th Draft</div>
+                </div>
+                <div>
+                  <div class="fact-label">Flagship Product</div>
+                  <div class="fact-val">Epochgate (GPU FinOps Engine)</div>
+                </div>
+                <div>
+                  <div class="fact-label">Data Engine</div>
+                  <div class="fact-val">SQLite 3 (WAL Mode)</div>
+                </div>
+                <div>
+                  <div class="fact-label">Pricing Model</div>
+                  <div class="fact-val">Savings Share + Monthly Fee</div>
+                </div>
+              </div>
+            </article>
+
+            <div class="milestones-col" id="milestonesContainer">
+              <!-- Populated dynamically from SQLite /api/public/overview -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Governance Architecture & Interactive Flow -->
+      <section class="section" id="governance">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">Governance Architecture</span>
+            <h2>Three deliberate gates before a single GPU job stops.</h2>
+            <p>
+              Test how Epochgate evaluates live cluster anomalies. Select a failure scenario,
+              adjust the compute burn rate, and make the human checkpoint call yourself.
+            </p>
+          </div>
+
+          <div class="glass pipeline-wrap">
+            <div class="sim-controls">
+              <div>
+                <div class="fact-label" style="margin-bottom: 10px;">Select Event Scenario</div>
+                <div class="scenario-tabs" role="tablist" aria-label="GPU failure scenarios">
+                  <button class="tab-btn active" type="button" data-scenario="zombie" id="sim-tab-zombie">
+                    Zombie Training Run
+                  </button>
+                  <button class="tab-btn" type="button" data-scenario="oom" id="sim-tab-oom">
+                    OOM Thrash Loop
+                  </button>
+                  <button class="tab-btn" type="button" data-scenario="idle" id="sim-tab-idle">
+                    Idle Reservation Drift
+                  </button>
+                </div>
+              </div>
+
+              <div class="sim-sliders">
+                <div class="mini-field">
+                  <label for="simRate">
+                    <span>Hourly Rate</span>
+                    <strong id="simRateLabel">$24/hr</strong>
+                  </label>
+                  <input type="range" id="simRate" min="4" max="120" step="2" value="24" />
+                </div>
+                <div class="mini-field">
+                  <label for="simHours">
+                    <span>Remaining Run</span>
+                    <strong id="simHoursLabel">48h</strong>
+                  </label>
+                  <input type="range" id="simHours" min="4" max="168" step="4" value="48" />
+                </div>
+              </div>
+            </div>
+
+            <div class="stages-grid">
+              <!-- Stage 1 -->
+              <div class="stage-step" data-stage="1">
+                <div>
+                  <span class="stage-num">Stage 01 · Warning & Classification</span>
+                  <h3 id="simClassTitle">Zombie Training Run</h3>
+                  <div class="stage-badge-row" style="margin-top: 12px;">
+                    <span class="pill pill-critical" id="simSeverityBadge">critical</span>
+                    <span class="pill pill-medium">auto-classified</span>
+                  </div>
+                </div>
+                <p id="simWarningText" style="font-size: 0.9rem;">
+                  Loss plateaued for 400+ steps with rank-5 NCCL spin-lock burning idle SXM tensor cores.
+                </p>
+              </div>
+
+              <!-- Stage 2 -->
+              <div class="stage-step" data-stage="2">
+                <div>
+                  <span class="stage-num">Stage 02 · Human Checkpoint</span>
+                  <h3>Terminate or Keep Running?</h3>
+                  <p style="font-size: 0.88rem; margin-top: 10px;">
+                    Epochgate halts automated action until an authorized engineer or founder approves the ruling.
+                  </p>
+                </div>
+                <div class="checkpoint-actions">
+                  <button type="button" class="btn btn-crimson btn-sm" id="simTerminateBtn">
+                    Terminate Job
+                  </button>
+                  <button type="button" class="btn btn-mint btn-sm" id="simKeepBtn">
+                    Keep Running
+                  </button>
+                </div>
+                <div class="checkpoint-status" id="simCheckpointStatus">
+                  Decision: <strong>Job Terminated</strong> — Clean checkpoint saved before SIGTERM.
+                </div>
+              </div>
+
+              <!-- Stage 3 -->
+              <div class="stage-step" data-stage="3">
+                <div>
+                  <span class="stage-num">Stage 03 · Cost Classification</span>
+                  <h3>Disruptable & Avoidable Cost</h3>
+                </div>
+                <div class="cost-pair">
+                  <div class="cost-row">
+                    <span>Disruptable Cost at Risk</span>
+                    <strong class="disruptable" id="simDisruptableCost">$1,152</strong>
+                  </div>
+                  <div class="cost-row">
+                    <span>Avoidable Cost Recovered</span>
+                    <strong class="avoidable" id="simAvoidableCost">$1,014</strong>
+                  </div>
+                  <div class="cost-row">
+                    <span>Continued Burn Exposure</span>
+                    <strong class="burn" id="simBurnCost">$0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live SQLite Governance Ledger -->
+          <div class="events-ledger">
+            <div class="ledger-head">
+              <h4>Recent Governance Events <span class="mono" style="color: var(--text-muted); font-size: 0.78rem; font-weight: 400;">· synced from SQLite</span></h4>
+              <a href="/admin" class="btn btn-ghost btn-sm" id="ledger-manage-link">Manage in Admin →</a>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Cluster & GPU</th>
+                    <th>Classification</th>
+                    <th>Checkpoint</th>
+                    <th>Disruptable</th>
+                    <th>Avoidable</th>
+                  </tr>
+                </thead>
+                <tbody id="publicEventsBody">
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 28px;">Loading governance events from SQLite…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Business Model / Pricing Calculator -->
+      <section class="section" id="pricing">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">Business Model</span>
+            <h2>Savings share + monthly fee. Aligned to real compute recovered.</h2>
+            <p>
+              Epochgate pairs a predictable monthly platform fee with a transparent percentage of
+              verified avoidable GPU savings — so our upside grows only when your cluster stops
+              burning cash.
+            </p>
+          </div>
+
+          <div class="pricing-grid">
+            <div class="glass pricing-panel">
+              <div>
+                <div class="fact-label" style="margin-bottom: 12px;">Select Plan Tier</div>
+                <div class="tier-picker" id="tierPicker">
+                  <button type="button" class="tier-btn" data-tier="startup" id="tier-startup">
+                    <strong>Launch</strong>
+                    <span>$299/mo + 12%</span>
+                  </button>
+                  <button type="button" class="tier-btn active" data-tier="growth" id="tier-growth">
+                    <strong>Scale</strong>
+                    <span>$799/mo + 15%</span>
+                  </button>
+                  <button type="button" class="tier-btn" data-tier="enterprise" id="tier-enterprise">
+                    <strong>Custom Fleet</strong>
+                    <span>$1,999/mo + 10%</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="range-block">
+                <label for="calcSpend">
+                  <span>Monthly GPU Spend</span>
+                  <strong id="calcSpendVal">$45,000</strong>
+                </label>
+                <input type="range" id="calcSpend" min="5000" max="250000" step="5000" value="45000" />
+              </div>
+
+              <div class="range-block">
+                <label for="calcWaste">
+                  <span>Estimated Disruptable Waste</span>
+                  <strong id="calcWasteVal">28%</strong>
+                </label>
+                <input type="range" id="calcWaste" min="10" max="50" step="2" value="28" />
+              </div>
+
+              <p style="font-size: 0.86rem; color: var(--text-muted);" id="calcClustersNote">
+                Includes up to 10 clusters, full SQLite event audit trail, and founder-led onboarding.
+              </p>
+            </div>
+
+            <div class="glass pricing-output">
+              <div class="split-highlight">
+                <div class="split-box">
+                  <div class="lbl">Monthly Base Fee</div>
+                  <div class="val" id="outMonthlyFee">$799</div>
+                  <div class="hint">Fixed platform license</div>
+                </div>
+                <div class="split-box mint">
+                  <div class="lbl">Savings Share Fee</div>
+                  <div class="val" id="outSavingsShare">$1,474</div>
+                  <div class="hint" id="outSharePctHint">15% of avoided savings</div>
+                </div>
+              </div>
+
+              <div class="pricing-summary-list">
+                <div class="summary-row">
+                  <span>Gross disruptable waste detected</span>
+                  <strong id="outGrossWaste">$12,600/mo</strong>
+                </div>
+                <div class="summary-row">
+                  <span>Estimated avoidable cost recovered</span>
+                  <strong id="outAvoidable">$9,828/mo</strong>
+                </div>
+                <div class="summary-row">
+                  <span>Total Epochgate fee (base + share)</span>
+                  <strong id="outTotalFee">$2,273/mo</strong>
+                </div>
+                <div class="summary-row net">
+                  <span>Net savings you keep every month</span>
+                  <strong id="outNetSavings">$7,555/mo</strong>
+                </div>
+                <div class="summary-row">
+                  <span>Projected return on Epochgate spend</span>
+                  <strong id="outRoi" style="color: var(--cyan);">4.3x ROI</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Solo Founder Section -->
+      <section class="section" id="founder">
+        <div class="container">
+          <div class="glass founder-card">
+            <div class="founder-visual">
+              <div class="founder-emblem" aria-hidden="true">AK</div>
+              <h3>Aditya Kiran .v</h3>
+              <div class="founder-role">Solo Founder &amp; Builder</div>
+              <img src="/assets/logo-neon-sm.png" alt="The 6th Draft neon emblem" class="founder-logo-mini" />
+            </div>
+
+            <div class="founder-copy">
+              <span class="eyebrow">Founder Story</span>
+              <h3>One solo founder owning product, governance design, and every line of code.</h3>
+              <p>
+                <strong>Aditya Kiran .v</strong> founded <strong>The 6th Draft</strong> solo — taking
+                <strong>Epochgate</strong> from an early Hackathon prototype to the Pitch Stage and
+                into a working, deployable GPU FinOps Engine.
+              </p>
+              <p>
+                Every layer — from the warning-classification pipeline and human termination
+                checkpoint to the SQLite storage ledger and private Admin Console — is architected
+                and written directly by Aditya for speed, clarity, and zero-bloat reliability.
+              </p>
+
+              <div class="stack-tags">
+                <span class="stack-tag">Python 3.14</span>
+                <span class="stack-tag">FastAPI</span>
+                <span class="stack-tag">SQLite 3</span>
+                <span class="stack-tag">GPU FinOps</span>
+                <span class="stack-tag">Human-Checkpoint Design</span>
+                <span class="stack-tag">Vercel Fluid Compute</span>
+              </div>
+
+              <div style="margin-top: 26px;">
+                <a href="/admin" class="btn btn-ghost btn-sm" id="founder-admin-link">
+                  Open Founder Admin Console →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Early Access Request -->
+      <section class="section" id="early-access">
+        <div class="container">
+          <div class="ea-grid">
+            <div class="ea-info">
+              <span class="eyebrow">Early Access</span>
+              <h2>Bring Epochgate to your GPU cluster first.</h2>
+              <p>
+                Request early access to deploy The 6th Draft's governance workflow on your training
+                or inference workloads. Submissions are written straight into our SQLite database
+                and reviewed directly by Aditya.
+              </p>
+              <ul class="ea-list">
+                <li>Direct onboarding with solo founder Aditya Kiran .v</li>
+                <li>Warning + classification rules tuned to your GPU fleet</li>
+                <li>Human checkpoint controls before any job termination</li>
+                <li>Transparent disruptable vs. avoidable cost reporting</li>
+              </ul>
+            </div>
+
+            <form class="glass ea-form" id="earlyAccessForm" novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="ea-name">Full Name</label>
+                  <input type="text" id="ea-name" name="name" placeholder="Maya Rao" required />
+                </div>
+                <div class="field">
+                  <label for="ea-email">Work Email</label>
+                  <input type="email" id="ea-email" name="email" placeholder="maya@company.ai" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="ea-company">Company / Lab</label>
+                  <input type="text" id="ea-company" name="company" placeholder="NovaCompute AI" required />
+                </div>
+                <div class="field">
+                  <label for="ea-fleet">GPU Fleet</label>
+                  <select id="ea-fleet" name="gpu_fleet">
+                    <option value="8x H100">8x H100</option>
+                    <option value="16x H100">16x+ H100 / H200</option>
+                    <option value="8x A100">8x A100</option>
+                    <option value="16x L40S">16x L40S / Inference</option>
+                    <option value="Mixed Cloud Cluster">Mixed Cloud Cluster</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="ea-spend">Estimated Monthly GPU Spend (USD)</label>
+                <input type="number" id="ea-spend" name="monthly_spend" min="500" step="500" value="20000" required />
+              </div>
+
+              <div class="field">
+                <label for="ea-usecase">What should Epochgate catch first?</label>
+                <textarea
+                  id="ea-usecase"
+                  name="use_case"
+                  placeholder="Zombie training runs, idle dev notebooks, OOM restart loops, or cost attribution…"
+                ></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="ea-submit-btn">
+                Submit Early Access Request
+              </button>
+
+              <div class="form-feedback" id="eaFeedback" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="/assets/logo-white.png" alt="The 6th Draft" />
+          <div class="footer-meta">
+            <strong>The 6th Draft</strong> · Epochgate GPU FinOps Engine<br />
+            Solo-founded by Aditya Kiran .v · SQLite &amp; Python 3.14
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href="#about">About</a>
+          <a href="#governance">Governance</a>
+          <a href="#pricing">Model</a>
+          <a href="#founder">Founder</a>
+          <a href="/admin">Admin Console</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
